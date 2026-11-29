@@ -2,6 +2,7 @@ services:
   floci:
     image: floci/floci:latest
     container_name: ucv-floci
+    restart: unless-stopped
     ports:
       - "4566:4566"
     environment:
@@ -9,7 +10,7 @@ services:
       FLOCI_STORAGE_PERSISTENT_PATH: /app/data
     volumes:
       - ./data:/app/data
-    restart: unless-stopped
+      - /var/run/docker.sock:/var/run/docker.sock
 
   glue5:
     image: public.ecr.aws/glue/aws-glue-libs:5
@@ -23,5 +24,8 @@ services:
     volumes:
       - ./pipelines:/home/hadoop/workspace/pipelines
     working_dir: /home/hadoop/workspace
-    entrypoint: ["/bin/bash", "-lc"]
-    command: ["tail -f /dev/null"]
+    entrypoint:
+      - /bin/bash
+      - -lc
+    command:
+      - "tail -f /dev/null"
